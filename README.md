@@ -76,6 +76,6 @@ void main () {
 ### Contact
 
 - [Telegram](https://t.me/icosahedroninstrumentality)
-- [Email](mailto:icosahedroninstrumentality@proton.me)!
+- [Email](mailto:icosahedroninstrumentality@proton.me)
 
 Consider donating to support the development of JITKernel! [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/icosahedroninstrumentality)
