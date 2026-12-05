@@ -279,9 +279,9 @@ public class Kernel (KernelData) : IKernel {
 		two = literal(Radian.two);
 	}
 	public static Kernel create () { return new Kernel(); }
-	public this (void delegate(Kernel, ref Vector4, ref KernelData)) { this(); setup(this, data, area); }
-	public static Kernel create (void delegate(Kernel, ref Vector4, ref KernelData)) { return new Kernel(setup); }
-	public void compute (void delegate(Kernel, ref Vector4, ref KernelData)) { setup(this, data, area); }
+	public this (void delegate(Kernel, ref Vector4, ref KernelData) setup) { this(); setup(this, area, data); }
+	public static Kernel create (void delegate(Kernel, ref Vector4, ref KernelData) setup) { return new Kernel(setup); }
+	public void compute (void delegate(Kernel, ref Vector4, ref KernelData) setup) { setup(this, area, data); }
 
 	public void draw (Texture target, ref Vector4 area, ref KernelData input) {
 		synchronized (mtx) {
