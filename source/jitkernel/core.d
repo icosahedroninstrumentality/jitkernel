@@ -244,14 +244,16 @@ public class Kernel (KernelData) : IKernel {
 	import core.sync.mutex;
 	private Mutex mtx;
 	public KernelData data;
+	public Vector4 area;
+
 	private string setupCompose = "";
 	public void attachToSetup (string data) { setupCompose ~= data; }
 	private string main = "";
 	public void attachToMain (string data) { main ~= data; }
 	private void delegate(GLint)[string] lateUniformUpdate;
 	private void delegate(int*)[string] upload;
-	public void delegate(Kernel, Vector4, ref KernelData)[] prehooks;
-	public void delegate(Kernel, Vector4, ref KernelData)[] posthooks;
+	public void delegate(Kernel, ref Vector4, ref KernelData)[] prehooks;
+	public void delegate(Kernel, ref Vector4, ref KernelData)[] posthooks;
 	private Shader shader;
 	
 	public KernelStored!Vector4 coord;
@@ -277,17 +279,18 @@ public class Kernel (KernelData) : IKernel {
 		two = literal(Radian.two);
 	}
 	public static Kernel create () { return new Kernel(); }
-	public this (void delegate(Kernel, Vector4, ref KernelData)) { this(); setup(this, data); }
-	public static Kernel create (void delegate(Kernel, Vector4, ref KernelData)) { return new Kernel(setup); }
-	public void compute (void delegate(Kernel, Vector4, ref KernelData)) { setup(this, data); }
+	public this (void delegate(Kernel, ref Vector4, ref KernelData)) { this(); setup(this, data, area); }
+	public static Kernel create (void delegate(Kernel, ref Vector4, ref KernelData)) { return new Kernel(setup); }
+	public void compute (void delegate(Kernel, ref Vector4, ref KernelData)) { setup(this, data, area); }
 
-	public void draw (Texture target, Vector4 area, KernelData input) {
+	public void draw (Texture target, ref Vector4 area, ref KernelData input) {
 		synchronized (mtx) {
-			data = input;
+			this.data = input;
+			this.area = area;
 			if (shader is null) build();
-			foreach (void delegate(Kernel, Vector4, ref KernelData) hook; prehooks) hook(this, area, data);
+			foreach (void delegate(Kernel, ref Vector4, ref KernelData) hook; prehooks) hook(this, area, data);
 			shader.draw(target, area);
-			foreach (void delegate(Kernel, Vector4, ref KernelData) hook; posthooks) hook(this, area, data);
+			foreach (void delegate(Kernel, ref Vector4, ref KernelData) hook; posthooks) hook(this, area, data);
 		}
 	}
 
@@ -302,7 +305,7 @@ public class Kernel (KernelData) : IKernel {
 
 	public KernelStored!T link (T) (ref T data, ulong arrayLength = 1) {
 		KernelParameter!T u = uniform!T(arrayLength);
-		prehook((Kernel!KernelData k, Vector4 area, ref KernelData _) { u.set(data); });
+		prehook((Kernel!KernelData k, ref Vector4 area, ref KernelData _) { u.set(data); });
 		return u;
 	}
 
@@ -384,11 +387,11 @@ public class Kernel (KernelData) : IKernel {
 		}
 	}
 
-	public void prehook (void delegate (Kernel, Vector4, ref KernelData) hook) {
+	public void prehook (void delegate (Kernel, ref Vector4, ref KernelData) hook) {
 		prehooks ~= hook;
 	}
 
-	public void posthook (void delegate (Kernel, Vector4, ref KernelData) hook) {
+	public void posthook (void delegate (Kernel, ref Vector4, ref KernelData) hook) {
 		posthooks ~= hook;
 	}
 }
