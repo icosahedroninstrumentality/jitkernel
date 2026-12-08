@@ -13,6 +13,9 @@
 		"bindbc-opengl": "~>1.1.2"
 	},
 	"systemDependencies": "Requires installed libraries with headers for `opengl` 3.3 core or higher.",
-	"buildRequirements": ["allowWarnings", "disallowDeprecations"],
+	"buildRequirements": [
+		"allowWarnings",
+		"disallowDeprecations"
+	],
 	"targetType": "staticLibrary"
 }
